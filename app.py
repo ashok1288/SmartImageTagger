@@ -51,28 +51,28 @@ def login_required(f):
 # ── Analysis ──────────────────────────────────────────────────────────────────
 def image_to_base64(file_bytes: bytes, filename: str):
     ext = Path(filename).suffix.lower()
-    media_map = {".jpg":"image/jpeg",".jpeg":"image/jpeg",".png":"image/png",".webp":"image/webp",".gif":"image/gif"}
-    media_type = media_map.get(ext, "image/jpeg")
+    media_type = "image/jpeg"
     try:
         from PIL import Image
         img = Image.open(io.BytesIO(file_bytes))
-        if img.mode in ("RGBA","P","LA"): img = img.convert("RGB")
-        if max(img.size) > 1568:
-            r = 1568 / max(img.size)
+        if img.mode in ("RGBA","P","LA","CMYK"): img = img.convert("RGB")
+        # Resize to max 800px to keep payload small and fast
+        if max(img.size) > 800:
+            r = 800 / max(img.size)
             img = img.resize((int(img.width*r), int(img.height*r)), Image.LANCZOS)
         buf = io.BytesIO()
-        img.save(buf, format="JPEG" if ext in (".jpg",".jpeg") else "PNG", quality=85)
+        img.save(buf, format="JPEG", quality=75)
         return base64.standard_b64encode(buf.getvalue()).decode(), media_type
-    except ImportError:
+    except Exception:
         return base64.standard_b64encode(file_bytes).decode(), media_type
 
 def do_analyze(file_bytes: bytes, filename: str) -> dict:
     col_lines = "\n".join(f'  "{k}": {v}' for k,v in COLUMN_HINTS.items())
     prompt = f"""Analyze this image and return a JSON object with these exact keys:\n\n{col_lines}\n\nRules:\n- Return ONLY valid JSON, no markdown fences\n- Yes/No fields: exactly "Yes" or "No"\n- Condition fields: exactly "Good", "Fair", or "Poor"\n- Color fields: plain English color names\n- Unknown/not visible: empty string ""\n"""
     img_data, media_type = image_to_base64(file_bytes, filename)
-    client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+    client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY, timeout=60.0)
     resp = client.messages.create(
-        model="claude-opus-4-6", max_tokens=1024,
+        model="claude-haiku-4-5", max_tokens=512,
         messages=[{"role":"user","content":[
             {"type":"image","source":{"type":"base64","media_type":media_type,"data":img_data}},
             {"type":"text","text":prompt}
@@ -88,6 +88,10 @@ def do_analyze(file_bytes: bytes, filename: str) -> dict:
     return result
 
 # ── Routes ────────────────────────────────────────────────────────────────────
+@app.route("/ping")
+def ping():
+    return "ok", 200
+
 @app.route("/")
 def index():
     return redirect(url_for("dashboard") if "user" in session else url_for("login"))
