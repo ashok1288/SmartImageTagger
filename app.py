@@ -956,6 +956,27 @@ function ynBadge(val) {
   return val.toLowerCase()==='yes'?`<span class="badge bg-yes">Yes</span>`:`<span class="badge bg-no">No</span>`;
 }
 
+function compressImage(file, maxPx, quality) {
+  return new Promise(resolve => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.width, h = img.height;
+      if (Math.max(w, h) > maxPx) {
+        const r = maxPx / Math.max(w, h);
+        w = Math.round(w * r); h = Math.round(h * r);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      canvas.toBlob(blob => resolve(blob || file), 'image/jpeg', quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
 async function startAnalysis() {
   if (!files.length) return;
   results = [];
@@ -972,7 +993,9 @@ async function startAnalysis() {
     document.getElementById('progressFill').style.width=pct+'%';
     document.getElementById('progressLabel').textContent=`Analyzing ${i+1}/${files.length}: ${file.name}`;
 
-    const fd=new FormData(); fd.append('file',file,file.name);
+    // Compress image client-side before upload (max 800px, quality 0.7)
+    const compressed = await compressImage(file, 800, 0.70);
+    const fd=new FormData(); fd.append('file', compressed, file.name);
     let row;
     try {
       const res=await fetch('/api/analyze',{method:'POST',body:fd});
