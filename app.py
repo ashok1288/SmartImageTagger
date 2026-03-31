@@ -489,19 +489,25 @@ select:focus{border-color:#3b82f6;}
 .bg-poor{background:#fee2e2;color:#b91c1c;}
 .badge-yes{background:#fee2e2;color:#b91c1c;}
 .badge-no{background:#f0fdf4;color:#166534;}
-.tbl-wrap{overflow-x:auto;border:1px solid #f1f5f9;border-radius:8px;}
-table{width:100%;border-collapse:collapse;font-size:13px;}
-thead th{background:#f8fafc;padding:11px 14px;text-align:left;font-size:11px;font-weight:700;
-  text-transform:uppercase;letter-spacing:.4px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
-tbody tr{border-bottom:1px solid #f1f5f9;}
-tbody tr:last-child{border-bottom:none;}
-tbody tr:hover{background:#fafbff;}
-td{padding:11px 14px;vertical-align:middle;}
-td.text-cell{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.conf-bar{display:inline-flex;align-items:center;gap:6px;width:100%;}
-.conf-track{flex:1;background:#e2e8f0;height:5px;border-radius:99px;overflow:hidden;}
-.conf-fill{height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981);border-radius:99px;}
-.conf-num{font-size:11px;font-weight:600;min-width:28px;}
+.cards-grid{display:flex;flex-direction:column;gap:14px;}
+.result-card{background:white;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;display:flex;transition:box-shadow .2s;}
+.result-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08);}
+.result-card.card-error{border-color:#fecaca;}
+.card-img{width:130px;min-height:110px;flex-shrink:0;cursor:pointer;overflow:hidden;background:#f8fafc;display:flex;align-items:center;justify-content:center;}
+.card-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.card-body{flex:1;padding:14px 18px;min-width:0;}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.card-title{font-size:12px;font-weight:700;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+.feature-badge{display:inline-block;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700;margin-bottom:8px;}
+.card-conf{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.card-conf-track{flex:1;background:#e2e8f0;height:6px;border-radius:99px;overflow:hidden;}
+.card-conf-fill{height:100%;border-radius:99px;}
+.card-conf-label{font-size:12px;font-weight:700;min-width:38px;color:#475569;}
+.card-fields{display:grid;grid-template-columns:repeat(auto-fill, minmax(120px,1fr));gap:8px 16px;}
+.card-field-label{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px;}
+.card-field-value{font-size:12px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;}
+.card-error .card-body{display:flex;align-items:center;gap:12px;color:#b91c1c;font-size:13px;padding:20px;}
 .cost-card{background:linear-gradient(135deg,#f0f9ff,#f0fdf4);border:1px solid #bae6fd;border-radius:10px;padding:16px;margin-bottom:20px;}
 .cost-card h4{font-size:13px;font-weight:700;color:#0f172a;margin-bottom:10px;}
 .cost-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:12px;border-bottom:1px solid rgba(0,0,0,.05);}
@@ -589,16 +595,7 @@ td.text-cell{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:
         <div class="cost-row"><span class="label">Cost (INR):</span><span class="val" id="costINR">₹0.00</span></div>
       </div>
       {% endif %}
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th><th>Image</th><th>View</th><th>Feature Type</th><th>Confidence</th><th>Sub-Type</th><th>Sign Text</th><th>Condition</th><th>Back Color</th><th>Text Color</th><th>MUTCD Code</th><th>Obstructed</th><th>Support Type</th><th>Material</th><th>Support Cond.</th>{% if user.role == 'Administrator' %}<th>Cost (INR)</th>{% endif %}
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
+      <div class="cards-grid" id="tbody"></div>
     </div>
   </div>
 </div>
@@ -686,7 +683,8 @@ async function startAnalysis() {
   document.getElementById('tbody').innerHTML='';
   document.getElementById('resultsCard').style.display='block';
   document.getElementById('savedBadge').style.display='none';
-  document.getElementById('costCard')?.style.display='none';
+  const costCard = document.getElementById('costCard');
+  if (costCard) costCard.style.display='none';
   const btn=document.getElementById('analyzeBtn');
   btn.disabled=true; btn.innerHTML='<span class="spin"></span> Analyzing…';
   document.getElementById('progressArea').style.display='block';
@@ -740,42 +738,65 @@ async function startAnalysis() {
 }
 
 function appendRow(result, feature, idx) {
-  const tr=document.createElement('tr');
-  const rowNum = document.getElementById('tbody').children.length + 1;
+  const card=document.createElement('div');
+  card.className='result-card';
 
   if (!feature) {
-    const viewBtn = result._blobUrl
-      ? `<button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;" onclick="openModalImage('${result._blobUrl}','${result.IMAGE.replace(/'/g,"\\'")}')">🔍</button>`
-      : '—';
-    tr.innerHTML=`<td>${rowNum}</td><td class="text-cell">${result.IMAGE}</td><td>${viewBtn}</td><td colspan="13"><span class="badge" style="background:#fef3c7;color:#92400e;">⚠ ${result._error||'No data'}</span></td>`;
+    card.classList.add('card-error');
+    const imgHtml = result._blobUrl
+      ? `<div class="card-img" onclick="openModalImage('${result._blobUrl}','${result.IMAGE.replace(/'/g,"\\'")}')"><img src="${result._blobUrl}"></div>`
+      : `<div class="card-img">📸</div>`;
+    card.innerHTML=`${imgHtml}<div class="card-body">⚠ ${result._error||'No data'}</div>`;
   } else {
-    const viewBtn = result._blobUrl
-      ? `<button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;" onclick="openModalImage('${result._blobUrl}','${result.IMAGE.replace(/'/g,"\\'")}')">🔍</button>`
-      : '—';
-    const featureType = feature.FEATURE_TYPE || '—';
+    const featureType = feature.FEATURE_TYPE || '?';
     const typeColor = {'Traffic Sign':'#3b82f6','Stop Sign':'#ef4444','Street Sign':'#10b981','Manhole Cover':'#f59e0b','Traffic Signal':'#8b5cf6'};
     const bgColor = typeColor[featureType] || '#6b7280';
     const confidence = feature.CONFIDENCE || 0;
-    const confBar = `<div class="conf-bar"><div class="conf-track"><div class="conf-fill" style="width:${confidence}%;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981);"></div></div><span class="conf-num">${confidence}%</span></div>`;
-    const condBadge = (cond) => cond ? `<span class="badge ${cond==='Good'?'bg-good':cond==='Fair'?'bg-fair':'bg-poor'}">${cond}</span>` : '—';
-    const ynBadge = (yn) => yn ? `<span class="badge ${yn==='Yes'?'badge-yes':'badge-no'}">${yn}</span>` : '—';
+    const confColor = confidence>=80 ? '#10b981' : confidence>=60 ? '#f59e0b' : '#ef4444';
 
-    tr.innerHTML=`<td>${rowNum}</td><td class="text-cell">${result.IMAGE}</td><td>${viewBtn}</td>
-      <td><span class="badge" style="background:${bgColor}40;color:${bgColor};border:1px solid ${bgColor}80;">${featureType}</span></td>
-      <td>${confBar}</td>
-      <td class="text-cell">${feature.TYPE||'—'}</td>
-      <td class="text-cell">${feature.SIGN_TEXT||'—'}</td>
-      <td>${condBadge(feature.CONDITION)}</td>
-      <td class="text-cell">${feature.BACK_COLOR||'—'}</td>
-      <td class="text-cell">${feature.TEXT_COLOR||'—'}</td>
-      <td class="text-cell">${feature.MUTCD_CODE||'—'}</td>
-      <td>${ynBadge(feature.OBSTRUCTED)}</td>
-      <td class="text-cell">${feature.SUPPORT_TYPE||'—'}</td>
-      <td class="text-cell">${feature.SUPPORT_MATERIAL||'—'}</td>
-      <td>${condBadge(feature.SUPPORT_CONDITION)}</td>
-      ${isAdmin ? `<td style="font-weight:600;">₹${((result._cost_inr||0)/Math.max(result.features?.length||1,1)).toFixed(2)}</td>` : ''}`;
+    const condBadge = (cond) => cond ? `<span class="badge ${cond==='Good'?'bg-good':cond==='Fair'?'bg-fair':'bg-poor'}">${cond}</span>` : '';
+    const ynBadge = (yn) => yn ? `<span class="badge ${yn==='Yes'?'badge-yes':'badge-no'}">${yn}</span>` : '';
+
+    const fields = [];
+    if (feature.TYPE) fields.push({label:'Sub-Type', value:feature.TYPE});
+    if (feature.SIGN_TEXT) fields.push({label:'Sign Text', value:feature.SIGN_TEXT});
+    if (feature.CONDITION) fields.push({label:'Condition', value:condBadge(feature.CONDITION), raw:true});
+    if (feature.BACK_COLOR) fields.push({label:'Back Color', value:feature.BACK_COLOR});
+    if (feature.TEXT_COLOR) fields.push({label:'Text Color', value:feature.TEXT_COLOR});
+    if (feature.MUTCD_CODE) fields.push({label:'MUTCD Code', value:feature.MUTCD_CODE});
+    if (feature.OBSTRUCTED) fields.push({label:'Obstructed', value:ynBadge(feature.OBSTRUCTED), raw:true});
+    if (feature.SUPPORT_TYPE) fields.push({label:'Support Type', value:feature.SUPPORT_TYPE});
+    if (feature.SUPPORT_MATERIAL) fields.push({label:'Material', value:feature.SUPPORT_MATERIAL});
+    if (feature.SUPPORT_CONDITION) fields.push({label:'Support Cond.', value:condBadge(feature.SUPPORT_CONDITION), raw:true});
+
+    const fieldsHtml = fields.map(f =>
+      `<div class="card-field"><div class="card-field-label">${f.label}</div><div class="card-field-value">${f.raw?f.value:`${f.value}`}</div></div>`
+    ).join('');
+
+    const imgHtml = result._blobUrl
+      ? `<div class="card-img" onclick="openModalImage('${result._blobUrl}','${result.IMAGE.replace(/'/g,"\\'")}')"><img src="${result._blobUrl}"></div>`
+      : `<div class="card-img">📸</div>`;
+
+    const costHtml = isAdmin ? `<span style="font-weight:700;color:#0f172a;">₹${((result._cost_inr||0)/Math.max(result.features?.length||1,1)).toFixed(2)}</span>` : '';
+
+    card.innerHTML=`${imgHtml}<div class="card-body">
+      <div class="card-top">
+        <div class="card-title">${result.IMAGE}</div>
+        <button class="btn btn-ghost" style="padding:4px 8px;font-size:12px;flex-shrink:0;" onclick="openModalImage('${result._blobUrl}','${result.IMAGE.replace(/'/g,"\\'")}')">🔍</button>
+      </div>
+      <div class="feature-badge" style="background:${bgColor}20;color:${bgColor};border:1px solid ${bgColor}40;">${featureType}</div>
+      <div class="card-conf">
+        <div class="card-conf-track"><div class="card-conf-fill" style="width:${confidence}%;background:${confColor};"></div></div>
+        <span class="card-conf-label">${confidence}%</span>
+      </div>
+      <div class="card-fields">${fieldsHtml}</div>
+      <div class="card-footer">
+        <span style="font-size:11px;color:#94a3b8;">#${document.getElementById('tbody').children.length + 1}</span>
+        ${costHtml}
+      </div>
+    </div>`;
   }
-  document.getElementById('tbody').appendChild(tr);
+  document.getElementById('tbody').appendChild(card);
 }
 
 function openModalImage(url, name) {
