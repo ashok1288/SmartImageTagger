@@ -580,6 +580,7 @@ td.text-cell{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:
       <div class="results-top">
         <h3>Results</h3>
       </div>
+      {% if user.role == 'Administrator' %}
       <div class="cost-card" id="costCard" style="display:none;">
         <h4>💰 Cost Summary</h4>
         <div class="cost-row"><span class="label">Input Tokens:</span><span class="val" id="costInputTokens">0</span></div>
@@ -587,11 +588,12 @@ td.text-cell{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:
         <div class="cost-row"><span class="label">Cost (USD):</span><span class="val" id="costUSD">$0.00</span></div>
         <div class="cost-row"><span class="label">Cost (INR):</span><span class="val" id="costINR">₹0.00</span></div>
       </div>
+      {% endif %}
       <div class="tbl-wrap">
         <table>
           <thead>
             <tr>
-              <th>#</th><th>Image</th><th>View</th><th>Feature Type</th><th>Confidence</th><th>Sub-Type</th><th>Sign Text</th><th>Condition</th><th>Back Color</th><th>Text Color</th><th>MUTCD Code</th><th>Obstructed</th><th>Support Type</th><th>Material</th><th>Support Cond.</th><th>Cost (INR)</th>
+              <th>#</th><th>Image</th><th>View</th><th>Feature Type</th><th>Confidence</th><th>Sub-Type</th><th>Sign Text</th><th>Condition</th><th>Back Color</th><th>Text Color</th><th>MUTCD Code</th><th>Obstructed</th><th>Support Type</th><th>Material</th><th>Support Cond.</th>{% if user.role == 'Administrator' %}<th>Cost (INR)</th>{% endif %}
             </tr>
           </thead>
           <tbody id="tbody"></tbody>
@@ -608,6 +610,7 @@ td.text-cell{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:
 </div>
 <script>
 const logo = '{{ logo }}';
+const isAdmin = '{{ user.role }}' === 'Administrator';
 let files = [], results = [], totalTokens = 0, totalCostUSD = 0;
 
 function handleDrop(e) {
@@ -698,7 +701,7 @@ async function startAnalysis() {
     const compressed = await compressImage(file, 800, 0.70);
     const fd=new FormData(); fd.append('file', compressed, file.name);
     fd.append('model', model);
-    fd.append('mode', 'multi');
+    fd.append('mode', 'single');
     let row;
     try {
       const res=await fetch('/api/analyze',{method:'POST',body:fd});
@@ -770,7 +773,7 @@ function appendRow(result, feature, idx) {
       <td class="text-cell">${feature.SUPPORT_TYPE||'—'}</td>
       <td class="text-cell">${feature.SUPPORT_MATERIAL||'—'}</td>
       <td>${condBadge(feature.SUPPORT_CONDITION)}</td>
-      <td style="font-weight:600;">₹${((result._cost_inr||0)/Math.max(result.features?.length||1,1)).toFixed(2)}</td>`;
+      ${isAdmin ? `<td style="font-weight:600;">₹${((result._cost_inr||0)/Math.max(result.features?.length||1,1)).toFixed(2)}</td>` : ''}`;
   }
   document.getElementById('tbody').appendChild(tr);
 }
