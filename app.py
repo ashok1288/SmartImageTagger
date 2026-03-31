@@ -686,7 +686,7 @@ async function startAnalysis() {
   document.getElementById('tbody').innerHTML='';
   document.getElementById('resultsCard').style.display='block';
   document.getElementById('savedBadge').style.display='none';
-  document.getElementById('costCard').style.display='none';
+  document.getElementById('costCard')?.style.display='none';
   const btn=document.getElementById('analyzeBtn');
   btn.disabled=true; btn.innerHTML='<span class="spin"></span> Analyzing…';
   document.getElementById('progressArea').style.display='block';
@@ -727,7 +727,7 @@ async function startAnalysis() {
   document.getElementById('progressLabel').textContent=`✅ Done — ${files.length} image${files.length>1?'s':''} analyzed`;
   btn.disabled=false; btn.innerHTML='🔍 Analyze Images';
 
-  if (totalTokens > 0) {
+  if (isAdmin && totalTokens > 0) {
     document.getElementById('costCard').style.display='block';
     document.getElementById('costInputTokens').textContent = totalTokens.toLocaleString();
     document.getElementById('costOutputTokens').textContent = totalTokens.toLocaleString();
