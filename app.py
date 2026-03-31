@@ -687,7 +687,7 @@ async function startAnalysis() {
   const btn=document.getElementById('analyzeBtn');
   btn.disabled=true; btn.innerHTML='<span class="spin"></span> Analyzing…';
   document.getElementById('progressArea').style.display='block';
-  const model = document.getElementById('modelSelect').value;
+  const model = document.getElementById('modelSelect')?.value || 'claude-haiku-4-5';
 
   for (let i=0; i<files.length; i++) {
     const {file}=files[i];
