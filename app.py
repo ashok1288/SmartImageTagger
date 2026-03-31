@@ -58,7 +58,7 @@ MODEL_PRICING = {
     "claude-sonnet-4-6": {"label": "Sonnet 4.6 (Balanced)", "input": 3.00, "output": 15.00},
     "claude-opus-4-6": {"label": "Opus 4.6 (Best)", "input": 15.00, "output": 75.00},
 }
-DEFAULT_MODEL = "claude-opus-4-6"
+DEFAULT_MODEL = "claude-haiku-4-5"
 USD_TO_INR = 84.0
 CATEGORIES_CONFIG_FILE = Path("categories_config.json")
 
