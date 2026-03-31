@@ -560,12 +560,14 @@ td.text-cell{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:
       </div>
       <div class="thumb-grid" id="thumbGrid"></div>
       <div class="controls">
+        {% if user.role == 'Administrator' %}
         <label for="modelSelect">Model:</label>
         <select id="modelSelect">
-          <option value="claude-haiku-4-5">Haiku 4.5 (Fast)</option>
+          <option value="claude-haiku-4-5" selected>Haiku 4.5 (Fast)</option>
           <option value="claude-sonnet-4-6">Sonnet 4.6 (Balanced)</option>
-          <option value="claude-opus-4-6" selected>Opus 4.6 (Best)</option>
+          <option value="claude-opus-4-6">Opus 4.6 (Best)</option>
         </select>
+        {% endif %}
         <button class="btn btn-primary" id="analyzeBtn" onclick="startAnalysis()">🔍 Analyze Images</button>
         <span class="saved-badge" id="savedBadge">✅ Saved to history</span>
       </div>
