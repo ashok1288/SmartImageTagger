@@ -1,0 +1,272 @@
+{
+  "Arrow Symbol": {
+    "description": "Directional arrow painted on road surface",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "TEXT_COLOR"
+    ]
+  },
+  "Bike Lane Features": {
+    "description": "Bicycle lane markings, indicators, and separators",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "SIGN_TEXT",
+      "CONDITION",
+      "TEXT_COLOR"
+    ]
+  },
+  "Concrete Pathway": {
+    "description": "Concrete pedestrian walkway or path",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "SUPPORT_MATERIAL"
+    ]
+  },
+  "Curb Ramp / Sidewalk Ramp": {
+    "description": "ADA curb ramp or sidewalk accessibility ramp",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION"
+    ]
+  },
+  "Guardrail / Safety Barrier color and condition": {
+    "description": "Roadside guardrail or safety barrier protecting vehicles",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "BACK_COLOR"
+    ]
+  },
+  "Lane Markings": {
+    "description": "Painted lane dividers or boundary lines on road surface",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "TEXT_COLOR"
+    ]
+  },
+  "Left-Turn Arrow": {
+    "description": "Left-turn directional arrow painted on road",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "TEXT_COLOR"
+    ]
+  },
+  "Manhole Cover": {
+    "description": "Circular manhole cover for underground utility access",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "SUPPORT_MATERIAL"
+    ]
+  },
+  "Protective Bollards": {
+    "description": "Protective cylindrical bollards near infrastructure or cabinets",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "BACK_COLOR"
+    ]
+  },
+  "Road Marking Feature": {
+    "description": "Single road marking element such as text or symbol",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "SIGN_TEXT",
+      "CONDITION",
+      "TEXT_COLOR"
+    ]
+  },
+  "Road Marking Features": {
+    "description": "Directional arrows or text painted on road surface",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "SIGN_TEXT",
+      "CONDITION",
+      "TEXT_COLOR"
+    ]
+  },
+  "Road Safety Marking": {
+    "description": "Safety markings like speed humps, crosswalks, warning patterns",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "TEXT_COLOR"
+    ]
+  },
+  "Roadway & Curb Features": {
+    "description": "Curb and roadway edge features including painted curbs",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "BACK_COLOR"
+    ]
+  },
+  "Roadway Features": {
+    "description": "General road surface features like solid lane lines or edge lines",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "TEXT_COLOR"
+    ]
+  },
+  "Roadway Marking": {
+    "description": "Single roadway marking (text or symbol) such as BUS or ONLY",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "SIGN_TEXT",
+      "CONDITION",
+      "TEXT_COLOR"
+    ]
+  },
+  "Roadway Markings & Lane Designation": {
+    "description": "Lane designation markings on road surface",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "TEXT_COLOR"
+    ]
+  },
+  "Stop Sign": {
+    "description": "Octagonal red stop sign at intersection",
+    "enabled": true,
+    "fields": [
+      "SIGN_TEXT",
+      "CONDITION",
+      "BACK_COLOR",
+      "TEXT_COLOR",
+      "SUPPORT_TYPE",
+      "SUPPORT_MATERIAL",
+      "SUPPORT_CONDITION"
+    ]
+  },
+  "Stormwater Infrastructure": {
+    "description": "Stormwater management infrastructure such as curb inlet or storm drain",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION"
+    ]
+  },
+  "Stormwater inlet": {
+    "description": "Stormwater drain, catch basin, or curb inlet",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "SIGN_TEXT",
+      "CONDITION"
+    ]
+  },
+  "Street & Traffic Features": {
+    "description": "Combined street and traffic features or regulatory signs with unique markings",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "SIGN_TEXT",
+      "CONDITION"
+    ]
+  },
+  "Street Lamp": {
+    "description": "Street lamp fixture mounted on a pole",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "SUPPORT_MATERIAL",
+      "SUPPORT_CONDITION"
+    ]
+  },
+  "Street Sign": {
+    "description": "Street name or directional sign (typically green background)",
+    "enabled": true,
+    "fields": [
+      "SIGN_TEXT",
+      "CONDITION",
+      "BACK_COLOR",
+      "TEXT_COLOR",
+      "SUPPORT_TYPE",
+      "SUPPORT_MATERIAL",
+      "SUPPORT_CONDITION"
+    ]
+  },
+  "Streetlight Pole": {
+    "description": "Street lighting pole providing road illumination",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "SUPPORT_MATERIAL",
+      "SUPPORT_CONDITION"
+    ]
+  },
+  "Text": {
+    "description": "Standalone text marking painted on road or surface",
+    "enabled": true,
+    "fields": [
+      "SIGN_TEXT",
+      "CONDITION",
+      "TEXT_COLOR"
+    ]
+  },
+  "Traffic Sign": {
+    "description": "Regulatory, warning, or informational sign mounted on a pole or wall",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "SIGN_TEXT",
+      "CONDITION",
+      "BACK_COLOR",
+      "TEXT_COLOR",
+      "MUTCD_CODE",
+      "OBSTRUCTED",
+      "SUPPORT_TYPE",
+      "SUPPORT_MATERIAL",
+      "SUPPORT_CONDITION"
+    ]
+  },
+  "Traffic Signal": {
+    "description": "Traffic light with red, amber, and green signal heads",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "SIGN_TEXT"
+    ]
+  },
+  "Urban Infrastructure": {
+    "description": "General urban infrastructure such as sidewalks, fences, or barriers",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "CONDITION",
+      "SUPPORT_MATERIAL"
+    ]
+  },
+  "Zoning": {
+    "description": "Land use or zoning classification observable in the image",
+    "enabled": true,
+    "fields": [
+      "TYPE",
+      "SIGN_TEXT"
+    ]
+  }
+}

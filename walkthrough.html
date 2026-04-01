@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Tagger - Categorization & Field Extraction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 40px;
+            border-bottom: 4px solid #3498db;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.85;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.6em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .box {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 4px;
+        }
+
+        .box h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .box ul {
+            list-style: none;
+        }
+
+        .box li {
+            padding: 8px 0;
+            color: #555;
+            border-bottom: 1px solid #eee;
+        }
+
+        .box li:last-child {
+            border-bottom: none;
+        }
+
+        .box li::before {
+            content: '• ';
+            color: #3498db;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 3px;
+            font-size: 0.9em;
+            margin: 3px;
+        }
+
+        .badge.alt {
+            background: #27ae60;
+        }
+
+        .example {
+            background: #f0f8ff;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 3px;
+        }
+
+        .example h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+
+        .example p {
+            color: #555;
+            margin: 8px 0;
+        }
+
+        .flow {
+            background: #f9f9f9;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .flow-item {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+            gap: 15px;
+        }
+
+        .flow-label {
+            background: white;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            min-width: 100px;
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: center;
+            border-radius: 3px;
+        }
+
+        .flow-arrow {
+            color: #3498db;
+            font-size: 1.2em;
+            flex-shrink: 0;
+        }
+
+        .flow-value {
+            flex: 1;
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th {
+            background: #2c3e50;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            color: #555;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .highlight {
+            background: #fff8dc;
+            padding: 2px 5px;
+            font-weight: 600;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comparison-box {
+            background: #f9f9f9;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .comparison-box.stage1 {
+            border-color: #3498db;
+        }
+
+        .comparison-box.stage2 {
+            border-color: #27ae60;
+        }
+
+        .comparison-box h4 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        .diagram {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 30px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+
+        .flow-box {
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 4px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .flow-box.input {
+            border-color: #3498db;
+            background: #e8f4f8;
+        }
+
+        .flow-box.process {
+            border-color: #27ae60;
+            background: #e8f8f0;
+        }
+
+        .flow-box.output {
+            border-color: #e74c3c;
+            background: #fde8e8;
+        }
+
+        .flow-box h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .flow-box p {
+            color: #555;
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+
+        .arrow-down {
+            text-align: center;
+            color: #3498db;
+            font-size: 1.5em;
+            margin: 10px 0;
+        }
+
+        .process-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 968px) {
+            .process-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .process-column {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+        }
+
+        .process-column h4 {
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .process-column.input h4 {
+            border-color: #3498db;
+        }
+
+        .process-column.process h4 {
+            border-color: #27ae60;
+        }
+
+        .process-column.output h4 {
+            border-color: #e74c3c;
+        }
+
+        .process-column ul {
+            list-style: none;
+        }
+
+        .process-column li {
+            padding: 8px 0;
+            color: #555;
+            font-size: 0.9em;
+            border-bottom: 1px solid #eee;
+        }
+
+        .process-column li:last-child {
+            border-bottom: none;
+        }
+
+        .process-column li::before {
+            content: '▪ ';
+            margin-right: 8px;
+            color: #3498db;
+        }
+
+        .footer {
+            background: #f0f0f0;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Image Tagger</h1>
+            <p>Categorization & Field Extraction Walkthrough</p>
+        </div>
+
+        <div class="content">
+            <!-- Overview -->
+            <div class="section">
+                <div class="section-title">Process Overview</div>
+                <p>The Image Tagger analyzes street infrastructure images in two main stages:</p>
+
+                <div class="comparison">
+                    <div class="comparison-box stage1">
+                        <h4><span class="icon">1️⃣</span> Categorization</h4>
+                        <p>Identify and classify what feature type is present in the image (e.g., Traffic Sign, Lane Markings, Manhole Cover)</p>
+                    </div>
+                    <div class="comparison-box stage2">
+                        <h4><span class="icon">2️⃣</span> Field Extraction</h4>
+                        <p>Extract specific properties and attributes of the identified feature (e.g., color, condition, dimensions)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Architecture Diagram -->
+            <div class="section">
+                <div class="section-title">System Request Flow</div>
+
+                <div class="diagram">
+                    <div class="flow-box input">
+                        <h4>📸 INPUT</h4>
+                        <p>Street Infrastructure Image</p>
+                    </div>
+
+                    <div class="arrow-down">↓</div>
+
+                    <div class="flow-box process">
+                        <h4>🔄 IMAGE TAGGER (Processing)</h4>
+                        <p>Analysis Engine</p>
+                    </div>
+
+                    <div class="arrow-down">↓</div>
+
+                    <div class="flow-box output">
+                        <h4>📊 OUTPUT</h4>
+                        <p>Structured Data (Categorization + Field Extraction)</p>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 30px; color: #2c3e50;">Detailed Processing Pipeline:</h4>
+
+                <div class="process-columns">
+                    <div class="process-column input">
+                        <h4>INPUT</h4>
+                        <ul>
+                            <li>Image file (JPG, PNG)</li>
+                            <li>Image metadata</li>
+                            <li>Location info</li>
+                            <li>Timestamp</li>
+                        </ul>
+                    </div>
+
+                    <div class="process-column process">
+                        <h4>PROCESSING (Inside Tagger)</h4>
+                        <ul>
+                            <li>Image analysis</li>
+                            <li>Feature detection</li>
+                            <li>Categorization</li>
+                            <li>Property extraction</li>
+                            <li>Data validation</li>
+                        </ul>
+                    </div>
+
+                    <div class="process-column output">
+                        <h4>OUTPUT</h4>
+                        <ul>
+                            <li>Feature type</li>
+                            <li>Description</li>
+                            <li>Extracted fields</li>
+                            <li>Confidence scores</li>
+                            <li>JSON/CSV format</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 20px; color: #2c3e50;">Request → Process → Response:</h4>
+
+                <div class="flow">
+                    <div class="flow-item">
+                        <div class="flow-label">Request</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-value">Image + metadata sent to tagger service</div>
+                    </div>
+
+                    <div class="flow-item">
+                        <div class="flow-label">Stage 1</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-value">Categorization: Detect feature type and generate description</div>
+                    </div>
+
+                    <div class="flow-item">
+                        <div class="flow-label">Stage 2</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-value">Extraction: Extract specific properties and attributes</div>
+                    </div>
+
+                    <div class="flow-item">
+                        <div class="flow-label">Response</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-value">Structured data with category + fields returned</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 1 -->
+            <div class="section">
+                <div class="section-title">Step 1: Categorization</div>
+                <p>Analyze the image to determine what type of infrastructure feature is present.</p>
+
+                <div class="grid-2">
+                    <div class="box">
+                        <h3>Input</h3>
+                        <ul>
+                            <li>Raw street image</li>
+                            <li>Multiple features possible</li>
+                            <li>Various lighting conditions</li>
+                            <li>Different angles</li>
+                        </ul>
+                    </div>
+
+                    <div class="box">
+                        <h3>Output</h3>
+                        <ul>
+                            <li>Feature category identified</li>
+                            <li>Type classified</li>
+                            <li>Relevance assessment</li>
+                            <li>Initial description</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 20px; color: #2c3e50;">Common Feature Categories:</h4>
+                <div style="margin: 15px 0;">
+                    <span class="badge">Traffic Sign</span>
+                    <span class="badge">Traffic Signal</span>
+                    <span class="badge">Lane Markings</span>
+                    <span class="badge">Guardrail</span>
+                    <span class="badge">Curb Ramp</span>
+                    <span class="badge">Streetlight</span>
+                    <span class="badge">Manhole Cover</span>
+                    <span class="badge">Stormwater Inlet</span>
+                    <span class="badge">Bollards</span>
+                    <span class="badge">Arrow Symbol</span>
+                </div>
+
+                <div class="example">
+                    <h4>Example 1: Stop Sign</h4>
+                    <p><strong>Input:</strong> Photograph of octagonal red sign</p>
+                    <p><strong>Category:</strong> <span class="highlight">Stop Sign</span></p>
+                    <p><strong>Description:</strong> Red octagonal background with white "STOP" text. Reflective surface on metal pole.</p>
+                </div>
+
+                <div class="example">
+                    <h4>Example 2: Lane Markings</h4>
+                    <p><strong>Input:</strong> Road surface photograph</p>
+                    <p><strong>Category:</strong> <span class="highlight">Lane Markings</span></p>
+                    <p><strong>Description:</strong> White dashed lane lines. Paint is faded and partially worn.</p>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="section">
+                <div class="section-title">Step 2: Field Extraction</div>
+                <p>Extract specific fields and properties based on the feature type.</p>
+
+                <div class="grid-2">
+                    <div class="box">
+                        <h3>Input</h3>
+                        <ul>
+                            <li>Categorized feature type</li>
+                            <li>Original image</li>
+                            <li>Feature description</li>
+                            <li>Relevance assessment</li>
+                        </ul>
+                    </div>
+
+                    <div class="box">
+                        <h3>Output</h3>
+                        <ul>
+                            <li>Text content (SIGN_TEXT)</li>
+                            <li>Condition status</li>
+                            <li>Dimensions (W/H)</li>
+                            <li>Colors (text/bg)</li>
+                            <li>Support info</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 20px; color: #2c3e50;">Extracted Fields:</h4>
+                <div style="margin: 15px 0;">
+                    <span class="badge alt">SIGN_TEXT</span>
+                    <span class="badge alt">Condition</span>
+                    <span class="badge alt">Width</span>
+                    <span class="badge alt">Height</span>
+                    <span class="badge alt">Text Color</span>
+                    <span class="badge alt">Background Color</span>
+                    <span class="badge alt">Support Type</span>
+                    <span class="badge alt">Support Material</span>
+                    <span class="badge alt">Support Condition</span>
+                </div>
+            </div>
+
+            <!-- Complete Workflow -->
+            <div class="section">
+                <div class="section-title">Complete Workflow Example</div>
+
+                <div class="example">
+                    <h4>Traffic Sign: "Right Turn Only"</h4>
+
+                    <div class="flow">
+                        <div class="flow-item">
+                            <div class="flow-label">Image</div>
+                            <div class="flow-arrow">→</div>
+                            <div class="flow-value">Traffic sign with arrow and text</div>
+                        </div>
+
+                        <div style="text-align: center; font-weight: bold; color: #3498db; margin: 15px 0;">STEP 1: CATEGORIZATION</div>
+
+                        <div class="flow-item">
+                            <div class="flow-label">Type</div>
+                            <div class="flow-arrow">→</div>
+                            <div class="flow-value">Traffic Sign</div>
+                        </div>
+
+                        <div class="flow-item">
+                            <div class="flow-label">Result</div>
+                            <div class="flow-arrow">→</div>
+                            <div class="flow-value">Black right-turn arrow with "ONLY" text. White background, black border</div>
+                        </div>
+
+                        <div style="text-align: center; font-weight: bold; color: #27ae60; margin: 15px 0;">STEP 2: FIELD EXTRACTION</div>
+
+                        <div class="flow-item">
+                            <div class="flow-label">SIGN_TEXT</div>
+                            <div class="flow-arrow">→</div>
+                            <div class="flow-value">Right Turn Only</div>
+                        </div>
+
+                        <div class="flow-item">
+                            <div class="flow-label">Condition</div>
+                            <div class="flow-arrow">→</div>
+                            <div class="flow-value">Good / Well-maintained</div>
+                        </div>
+
+                        <div class="flow-item">
+                            <div class="flow-label">Text Color</div>
+                            <div class="flow-arrow">→</div>
+                            <div class="flow-value">Black</div>
+                        </div>
+
+                        <div class="flow-item">
+                            <div class="flow-label">Background Color</div>
+                            <div class="flow-arrow">→</div>
+                            <div class="flow-value">White</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Structure -->
+            <div class="section">
+                <div class="section-title">Data Structure</div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Field</th>
+                            <th>Purpose</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="4" style="background: #3498db; color: white; font-weight: bold;">STAGE 1: CATEGORIZATION</td>
+                        </tr>
+                        <tr>
+                            <td>#</td>
+                            <td><span class="highlight">ID</span></td>
+                            <td>Record identifier</td>
+                            <td>1, 2, 3...</td>
+                        </tr>
+                        <tr>
+                            <td>Cat.</td>
+                            <td><span class="highlight">Actual Feature Type</span></td>
+                            <td>Feature category</td>
+                            <td>Traffic Sign</td>
+                        </tr>
+                        <tr>
+                            <td>Cat.</td>
+                            <td><span class="highlight">Relevant</span></td>
+                            <td>Relevance check</td>
+                            <td>Yes / No / ONLY</td>
+                        </tr>
+                        <tr>
+                            <td>Cat.</td>
+                            <td><span class="highlight">Results</span></td>
+                            <td>Description</td>
+                            <td>Red octagon with white "STOP"</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" style="background: #27ae60; color: white; font-weight: bold;">STAGE 2: FIELD EXTRACTION</td>
+                        </tr>
+                        <tr>
+                            <td>Extr.</td>
+                            <td><span class="highlight">Type</span></td>
+                            <td>Feature classification</td>
+                            <td>Traffic Sign</td>
+                        </tr>
+                        <tr>
+                            <td>Extr.</td>
+                            <td><span class="highlight">SIGN_TEXT</span></td>
+                            <td>Text content</td>
+                            <td>STOP</td>
+                        </tr>
+                        <tr>
+                            <td>Extr.</td>
+                            <td><span class="highlight">Condition</span></td>
+                            <td>Physical state</td>
+                            <td>Good, Worn, Damaged</td>
+                        </tr>
+                        <tr>
+                            <td>Extr.</td>
+                            <td><span class="highlight">Colors</span></td>
+                            <td>Text & Background</td>
+                            <td>White on Red</td>
+                        </tr>
+                        <tr>
+                            <td>Extr.</td>
+                            <td><span class="highlight">Support Info</span></td>
+                            <td>Type, Material, Condition</td>
+                            <td>Metal Pole, Good</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Real Examples -->
+            <div class="section">
+                <div class="section-title">Real Examples from Dataset</div>
+
+                <div class="example">
+                    <h4>Example 1: Text Detection</h4>
+                    <p><strong style="color: #3498db;">Categorization:</strong> Text | Result: "ONLY"</p>
+                    <p><strong style="color: #27ae60;">Extraction:</strong> No additional fields</p>
+                </div>
+
+                <div class="example">
+                    <h4>Example 2: Curb Ramp</h4>
+                    <p><strong style="color: #3498db;">Categorization:</strong> Curb Ramp / Sidewalk Ramp</p>
+                    <p><strong style="color: #27ae60;">Extraction:</strong> Standard infrastructure feature</p>
+                </div>
+
+                <div class="example">
+                    <h4>Example 3: Traffic Signal</h4>
+                    <p><strong style="color: #3498db;">Categorization:</strong> Traffic Signal | Red (ON), Green (ON), Amber (OFF)</p>
+                    <p><strong style="color: #27ae60;">Extraction:</strong> Type: Traffic Signal | Condition: Active</p>
+                </div>
+
+                <div class="example">
+                    <h4>Example 4: Manhole Cover</h4>
+                    <p><strong style="color: #3498db;">Categorization:</strong> Manhole Cover | Circular design with radiating lines</p>
+                    <p><strong style="color: #27ae60;">Extraction:</strong> Material: Cast Iron/Steel | Condition: Sound</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Image Tagger - Infrastructure Documentation System</p>
+        </div>
+    </div>
+</body>
+</html>
